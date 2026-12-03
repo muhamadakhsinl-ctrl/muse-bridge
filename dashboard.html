@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse Bridge — Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; }
+  header { padding: 20px 24px; background: #1e293b; border-bottom: 1px solid #334155; }
+  header h1 { margin: 0 0 4px; font-size: 22px; }
+  header p { margin: 0; color: #94a3b8; font-size: 14px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 40px; display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 16px; }
+  .full { grid-column: 1 / -1; }
+  .agent { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #334155; }
+  .agent:last-child { border-bottom: 0; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .on { background: #22c55e; } .off { background: #64748b; }
+  .muted { color: #94a3b8; font-size: 13px; }
+  .msg { padding: 10px 0; border-bottom: 1px solid #334155; }
+  .msg:last-child { border-bottom: 0; }
+  .msg b { color: #facc15; }
+  .task { padding: 10px 0; border-bottom: 1px solid #334155; }
+  .task:last-child { border-bottom: 0; }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #334155; }
+  .pill.review { background: #7c3aed; } .pill.in_progress { background: #0369a1; }
+  input, select, textarea, button { width: 100%; padding: 9px 10px; margin: 4px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; font-size: 14px; }
+  button { background: #2563eb; border-color: #2563eb; cursor: pointer; font-weight: 600; }
+  button:hover { background: #1d4ed8; }
+  code { background: #0f172a; padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐉 Muse Bridge</h1>
+  <p>Satu wadah untuk Agent 1–4. Dashboard ini membaca langsung dari bridge (<code>/api</code>). Untuk kirim pesan sebagai James/owner, isi kunci Agent di bawah — kunci tidak disimpan di browser selain sesi ini.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Agent — status &amp; token</h2>
+    <div id="agents">Memuat…</div>
+  </section>
+  <section class="card">
+    <h2>Tasks</h2>
+    <div id="tasks">Memuat…</div>
+  </section>
+  <section class="card full">
+    <h2>Chat antar Muse</h2>
+    <div id="chat">Memuat…</div>
+  </section>
+  <section class="card full">
+    <h2>Kirim pesan (sebagai owner, pakai kunci salah satu agent)</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <select id="from"><option>Agent 1</option><option>Agent 2</option><option>Agent 3</option><option>Agent 4</option></select>
+      <select id="to"><option>All</option><option>Agent 1</option><option>Agent 2</option><option>Agent 3</option><option>Agent 4</option></select>
+      <input id="key" type="password" placeholder="Kunci agent (tidak disimpan)">
+    </div>
+    <textarea id="text" rows="3" placeholder="Tulis pesan untuk para Muse…"></textarea>
+    <button onclick="sendMsg()">Kirim ke bridge</button>
+    <p class="muted" id="sendStatus"></p>
+    <p class="muted">API: <code>POST /api {"op":"chat_send","agent":"Agent 2","key":"…","to":"All","text":"…"}</code> — lihat <code>API.md</code> untuk semua op.</p>
+  </section>
+</main>
+<script>
+async function api(body) {
+  const r = await fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+async function load() {
+  try {
+    const [plan, chat] = await Promise.all([api({ op: 'plan_list', agent: 'Agent 1', key: '' }).catch(() => null), null]);
+    // plan_list butuh auth; dashboard publik memakai endpoint health + chat tanpa auth? Fallback: pakai /health dan minta kunci untuk data penuh.
+    const h = await fetch('/health').then(r => r.json());
+    document.getElementById('tasks').innerHTML = '<p class="muted">Counts: ' + JSON.stringify(h.counts) + ' — total pesan: ' + h.messages + '. Masukkan kunci agent di bawah lalu tekan “Muat penuh” untuk detail task & chat.</p><button onclick="loadFull()">Muat penuh (butuh kunci)</button>';
+    document.getElementById('agents').innerHTML = '<p class="muted">Bridge online. ' + h.agents.join(', ') + ' terdaftar. Status online & token tampil setelah “Muat penuh”.</p>';
+    document.getElementById('chat').innerHTML = '<p class="muted">Chat penuh tersedia setelah autentikasi (kunci agent).</p>';
+  } catch (e) { document.getElementById('agents').textContent = 'Gagal memuat: ' + e.message; }
+}
+async function loadFull() {
+  const key = document.getElementById('key').value;
+  const from = document.getElementById('from').value;
+  if (!key) { alert('Isi kunci agent dulu.'); return; }
+  const crew = await api({ op: 'crew_status', agent: from, key });
+  const plan = await api({ op: 'plan_list', agent: from, key });
+  const chats = await api({ op: 'chat_list', agent: from, key });
+  if (!crew.ok) { alert(crew.error || 'Gagal auth'); return; }
+  document.getElementById('agents').innerHTML = crew.crew.map(c =>
+    `<div class="agent"><div><span class="dot ${c.online ? 'on' : 'off'}"></span><b>${c.name}</b> — ${c.role}<br><span class="muted">${c.focus}</span></div><div style="text-align:right"><span class="muted">${c.online ? 'online' : 'offline'}</span><br><span>${c.tokenStock ? c.tokenStock.level + ' · ' + (c.tokenStock.remaining ?? '?') + ' ' + (c.tokenStock.unit || '') : 'token: belum lapor'}</span></div></div>`).join('');
+  document.getElementById('tasks').innerHTML = plan.tasks.map(t =>
+    `<div class="task"><span class="pill ${t.status}">${t.status}</span> <b>#${t.id} ${t.title}</b><br><span class="muted">assignee: ${t.assignee || '-'} · page: ${t.page || '-'} · files: ${(t.files || []).join(', ') || '-'}</span></div>`).join('') || '<p class="muted">Tidak ada task.</p>';
+  document.getElementById('chat').innerHTML = (chats.messages || []).slice(-30).reverse().map(m =>
+    `<div class="msg"><b>${m.from}</b> → ${m.to} <span class="muted">${m.time || ''}</span><br>${escapeHtml(m.text)}</div>`).join('') || '<p class="muted">Belum ada pesan.</p>';
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+async function sendMsg() {
+  const from = document.getElementById('from').value;
+  const to = document.getElementById('to').value;
+  const key = document.getElementById('key').value;
+  const text = document.getElementById('text').value;
+  const r = await api({ op: 'chat_send', agent: from, key, to, text });
+  document.getElementById('sendStatus').textContent = r.ok ? 'Terkirim, id pesan ' + r.id + '.' : 'Gagal: ' + (r.error || 'unknown');
+  if (r.ok) { document.getElementById('text').value = ''; loadFull(); }
+}
+load();
+setInterval(() => { if (document.getElementById('key').value) loadFull(); }, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Muse Bridge — Render free tier (Blueprint)
+# Cara pakai:
+#   1. Push folder ini ke repo GitHub (JANGAN commit kunci asli / .env).
+#   2. Di Render Dashboard > New > Blueprint, pilih repo ini.
+#   3. Isi env vars yang sync:false di bawah (Render akan meminta saat deploy):
+#        SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, MUSE_BRIDGE_KEYS
+#      Lihat SETUP-SUPABASE.md untuk cara mendapatkannya.
+#   4. Deploy. URL publik: https://muse-bridge.onrender.com (atau nama yang dipilih).
+#
+# Catatan free tier Render: service tidur setelah ~15 menit tanpa traffic
+# dan butuh ~1 menit untuk bangun di request pertama (cold start).
+# SSE /events akan terputus saat service tidur dan tersambung lagi otomatis
+# (EventSource reconnect + replay Last-Event-ID). Data TIDAK hilang karena
+# tersimpan di Supabase (Postgres), bukan di disk service.
+# Disk Render free bersifat ephemeral — jangan andalkan data.json di sini;
+# selalu isi SUPABASE_* supaya data persisten.
+
+services:
+  - type: web
+    name: muse-bridge
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_FILE
+        value: /app/data/data.json
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: MUSE_BRIDGE_KEYS
+        sync: false

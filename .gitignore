@@ -1,0 +1,7 @@
+# Secrets & local state — never commit
+.env
+keys.json
+data.json
+data/
+node_modules/
+*.log

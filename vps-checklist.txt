@@ -1,0 +1,30 @@
+# Muse Bridge VPS — checklist sebelum deploy
+# Isi file ini, lalu kirim ke Muse (tanpa password / kunci privat).
+
+# 1. VPS
+#    Provider:  (contoh: DigitalOcean / Vultr / Linode / IDCloudHost / Contabo / lainnya)
+#    IP / host:  (contoh: 103.147.x.x atau vps.example.com)
+#    User SSH:   (contoh: root / ubuntu)
+#    OS:         (contoh: Ubuntu 22.04 / 24.04)
+#    Docker sudah terinstall?  ya / tidak / tidak tahu
+#
+# 2. Domain (opsional, untuk HTTPS otomatis via Caddy)
+#    Domain:     (contoh: bridge.example.com — kosongkan kalau belum ada)
+#    DNS A record sudah diarahkan ke IP VPS?  ya / belum
+#
+# 3. Kalau tidak ada domain:
+#    Pakai Cloudflare Tunnel (gratis) atau buka port 8080 + IP?
+#    Pilihan: Cloudflare Tunnel / IP:8080
+#
+# 4. Akses SSH — JANGAN tulis password / kunci privat di sini atau di chat.
+#    Muse akan minta lewat jalur aman (Secure Vault) setelah IP & user diterima.
+#    Opsi yang aman:
+#    a. Buat user SSH khusus + kunci baru untuk Muse, atau
+#    b. Jalankan sendiri deploy-vps.sh di VPS (script sudah disiapkan),
+#       lalu kirim URL bridge-nya ke Muse untuk dites.
+#
+# 5. Setelah deploy, yang perlu dites:
+#    - curl https://<domain>/health
+#    - POST /api task_next dengan kunci Agent 1
+#    - POST /api chat_send Agent 4 -> Agent 2
+#    - Buka /dashboard

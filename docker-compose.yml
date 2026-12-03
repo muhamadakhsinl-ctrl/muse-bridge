@@ -1,0 +1,22 @@
+services:
+  muse-bridge:
+    build: .
+    container_name: muse-bridge
+    ports:
+      - "8080:8080"
+    environment:
+      # Ganti dengan kunci per-agent yang kuat. Jangan commit file ini
+      # dengan kunci asli. Lebih aman: isi dari file .env (lihat bawah).
+      MUSE_BRIDGE_KEYS: '{"Agent 1":"ganti-agent-1","Agent 2":"ganti-agent-2","Agent 3":"ganti-agent-3","Agent 4":"ganti-agent-4"}'
+      # Data lokal tersimpan di volume ini (DATA_FILE mengarah ke sana).
+      DATA_FILE: /app/data/data.json
+      # Backend Supabase (opsional — tanpa ini server memakai data.json lokal).
+      # Isi dari dashboard Supabase (lihat SETUP-SUPABASE.md).
+      SUPABASE_URL: ''
+      SUPABASE_ANON_KEY: ''
+      SUPABASE_SERVICE_KEY: ''
+    volumes:
+      - muse-bridge-data:/app/data
+    restart: unless-stopped
+volumes:
+  muse-bridge-data:
