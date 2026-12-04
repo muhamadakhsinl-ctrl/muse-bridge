@@ -455,6 +455,10 @@ function sendHtml(res, file) {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(fs.readFileSync(path.join(__dirname, file), 'utf8'));
 }
+function sendFile(res, file, type) {
+  res.writeHead(200, { 'Content-Type': type });
+  res.end(fs.readFileSync(path.join(__dirname, file)));
+}
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -471,6 +475,11 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/dashboard') return sendHtml(res, 'dashboard.html');
   if (url.pathname === '/chat') return sendHtml(res, 'chat.html');
+  // PWA: manifest, service worker, dan ikon aplikasi.
+  if (url.pathname === '/manifest.json') return sendFile(res, 'manifest.json', 'application/manifest+json');
+  if (url.pathname === '/sw.js') return sendFile(res, 'sw.js', 'application/javascript');
+  if (url.pathname === '/icon-192.png') return sendFile(res, 'icon-192.png', 'image/png');
+  if (url.pathname === '/icon-512.png') return sendFile(res, 'icon-512.png', 'image/png');
   if (url.pathname === '/api' && req.method === 'GET') {
     // Gaya GAS lama: /api?action=call&payload=<url-encoded JSON>
     try {
