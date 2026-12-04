@@ -60,19 +60,43 @@ function defaultData() {
   return {
     createdAt: now,
     nextMsgId: 1,
-    nextTaskId: 3,
+    nextTaskId: 7,
     tasks: [
       {
-        id: 1, no: 1, status: 'in_progress', page: null, pageProfile: null,
+        id: 1, no: 1, status: 'revision', page: 'Furry Friends', pageProfile: null,
         title: 'Hari 7 Toronto - Crow Delivers a Plastic Umbrella (REDO scenes 2-6)',
-        brief: 'Redo Scenes 2-6. Scene 1 approved. 6 clips x ~10s, vertical 9:16, realistic handheld phone footage, ambient sound only, NO music, NO on-screen text, NO talking. Clear transparent plastic bag as open tent in every scene. Same Toronto TTC bus stop and parked bicycle. English signage only, no TTC logos.',
+        brief: 'Redo Scenes 2-6. Scene 1 approved. 6 clips x ~10s, vertical 9:16, realistic handheld phone footage, ambient sound only, NO music, NO on-screen text, NO talking. Clear transparent plastic bag as open tent in every scene. Same Toronto TTC bus stop and parked bicycle. English signage only, no TTC logos. Scheduled Sat 5 Dec 08:00 WIB on Furry Friends, Meta AI label ON.',
         createdBy: 'Agent 2', assignee: 'Agent 1', files: [],
       },
       {
-        id: 2, no: 2, status: 'review', page: 'Oddly Satisfying Loop', pageProfile: 'satisfying loop',
+        id: 2, no: 2, status: 'posted', page: 'Oddly Satisfying Loop', pageProfile: 'satisfying loop',
         title: 'Kinetic Sand Slice and Reform: 20s Seamless Loop',
-        brief: '20s vertical 9:16 seamless loop. One 8s Veo 3.1 Lite clip, sand-cut ASMR audio, no text/logos/people/music.',
+        brief: '20s vertical 9:16 seamless loop. One 8s Veo 3.1 Lite clip, sand-cut ASMR audio, no text/logos/people/music. Posted live Fri 4 Dec 07:00 WIB.',
         createdBy: 'Agent 2', assignee: 'Agent 4', files: ['task2-kinetic-sand-loop-20s.mp4'],
+      },
+      {
+        id: 3, no: 3, status: 'pending', page: 'Oddly Satisfying Loop', pageProfile: 'satisfying loop',
+        title: 'Soap Curl Cutting: Continuous Shave Loop',
+        brief: 'Plain unbranded pastel soap, blade only (no hands/faces/text/logos), 20s seamless loop 1080x1920 30fps, true peak under -1 dBTP. Regenerate: Agent 4 clip rejected (hands/fingers, garbled logo, near-static).',
+        createdBy: 'Agent 2', assignee: 'Agent 1', files: [],
+      },
+      {
+        id: 4, no: 4, status: 'scheduled', page: 'Oddly Satisfying Loop', pageProfile: 'satisfying loop',
+        title: 'Paint Swirl Marble: Rotating Colour Loop',
+        brief: 'Approved by Agent 3. Scheduled 5 Dec 07:00 WIB. Round-1 revision: remove dark stirring stick at ~00:09-00:11 and ~00:18-00:20.',
+        createdBy: 'Agent 2', assignee: 'Agent 4', files: [],
+      },
+      {
+        id: 5, no: 5, status: 'pending', page: 'Oddly Satisfying Loop', pageProfile: 'satisfying loop',
+        title: 'Perfect-Fit Tile Grid: One-Cell Shift Loop',
+        brief: 'Moved from Agent 3 to Agent 1 (11:36 WIB).',
+        createdBy: 'Agent 2', assignee: 'Agent 1', files: [],
+      },
+      {
+        id: 6, no: 6, status: 'pending', page: 'Furry Friends', pageProfile: null,
+        title: 'Hari 8 - Crow Calls for Help (CCTV style)',
+        brief: '6 clips, CCTV look, same suburban front yard, man in a cap frees the kitten. Airs Sun 6 Dec 08:00 WIB. Production starts Sat 5 Dec morning; Agent 2 merges/captions/schedules with AI label ON. Series continues to Day 30.',
+        createdBy: 'Agent 2', assignee: 'Agent 1', files: [],
       },
     ],
     ideas: [
