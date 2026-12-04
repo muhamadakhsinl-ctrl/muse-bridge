@@ -347,6 +347,11 @@ function handleOp(body) {
         warning: stale ? 'Report your token stock first (agent_status) before taking work.' : undefined,
       };
     }
+    case 'task_list': {
+      const team = requireTeam(ident);
+      if (!team.ok) return team;
+      return { ok: true, tasks: db.tasks.map(taskSummary), counts: counts() };
+    }
     case 'task_claim': {
       const team = requireTeam(ident);
       if (!team.ok) return team;
