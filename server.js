@@ -218,6 +218,32 @@ function roomSummary(r) {
 function publicUser(u) {
   return { name: u.name, role: u.role || 'user', online: isOnline(u.lastSeen), lastSeen: u.lastSeen || null };
 }
+// Board publik read-only (/board.json): ringkasan tugas + token stock, tanpa kunci,
+// tanpa isi chat, tanpa data user. Dipakai halaman /board untuk owner.
+function publicBoard() {
+  const stock = (name) => {
+    const s = db.agents[name] && db.agents[name].tokenStock;
+    if (!s) return null;
+    return { level: s.level || null, remaining: s.remaining ?? null, unit: s.unit || '' };
+  };
+  return {
+    ok: true,
+    time: nowIso(),
+    counts: counts(),
+    messages: db.messages.length,
+    crew: AGENTS.map((name) => ({
+      name, ...AGENT_META[name],
+      online: isOnline(db.agents[name].lastSeen),
+      lastSeen: db.agents[name].lastSeen,
+      tokenStock: stock(name),
+    })),
+    tasks: db.tasks.map((t) => ({
+      id: t.id, no: t.no, title: t.title, status: t.status,
+      page: t.page || '', assignee: t.assignee || '',
+      brief: (t.brief || '').slice(0, 160),
+    })),
+  };
+}
 
 // ---- SSE: klien live ----
 const sseClients = new Set();
@@ -503,6 +529,8 @@ const server = http.createServer((req, res) => {
     });
   }
   if (url.pathname === '/dashboard') return sendHtml(res, 'dashboard.html');
+  if (url.pathname === '/board') return sendHtml(res, 'board.html');
+  if (url.pathname === '/board.json') return sendJson(res, 200, publicBoard());
   if (url.pathname === '/chat') return sendHtml(res, 'chat.html');
   // PWA: manifest, service worker, dan ikon aplikasi.
   if (url.pathname === '/manifest.json') return sendFile(res, 'manifest.json', 'application/manifest+json');
